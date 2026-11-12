@@ -26,7 +26,7 @@ let
 
     src = pkgs.fetchzip {
       url = "https://github.com/EdvinNilsson/ffmpeg_encoder_plugin/releases/download/v${finalAttrs.version}/ffmpeg_encoder_plugin.dvcp.bundle.zip";
-      hash = "sha256-NAXyGbSdN3fyF0t8EeBPhRg+y3JEDP0WJ0v2WgPFdlU=";
+      hash = "sha256-inrmPPgx6I7Q6hiajiV4eGUJaqbrrYw/BuNiJMf1PIc=";
     };
 
     dontConfigure = true;

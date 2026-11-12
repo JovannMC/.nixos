@@ -18,7 +18,7 @@
       ];
       substituters = [
         "https://cache.nixos-cuda.org"
-        "https://attic.xuyh0120.win/lantian"
+        #"https://attic.xuyh0120.win/lantian"
       ];
       trusted-public-keys = [
         "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
@@ -108,6 +108,7 @@
       "olm-3.2.16"
       "openssl-1.1.1w"
       "ladybird-0-unstable-2026-06-05"
+      "sidequest-1.4.1"
     ];
   };
 
@@ -153,6 +154,7 @@
     sessionVariables = {
       # issue with gpu accel on wayland: https://github.com/electron/electron/issues/45862 & https://github.com/NixOS/nixpkgs/issues/382612
       # thanks chromium (https://issues.chromium.org/issues/396434686)
+      # ^ above is old, commenting out below was the fix to it
       NIXOS_OZONE_WL = "1"; # force electron apps to run on wayland
       STEAM_EXTRA_COMPAT_TOOLS_PATHS = "\${HOME}/.steam/root/compatibilitytools.d";
       ADB_LIBUSB = "0"; # adb broken - see https://github.com/nmeum/android-tools/issues/153
@@ -225,7 +227,7 @@
       telegram-desktop
       signal-desktop
       element-desktop
-      (callPackage ./apps/sable-client.nix { })
+      inputs.nixpkgs-sable-desktop.legacyPackages.${pkgs.system}.sable-desktop
 
       # networking
       qbittorrent

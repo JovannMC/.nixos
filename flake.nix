@@ -2,7 +2,8 @@
   description = "System flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable-small";
+    nixpkgs-sable-desktop.url = "github:NixOS/nixpkgs?ref=pull/573087/head";
     nixpkgs-xr.url = "github:nix-community/nixpkgs-xr";
     home-manager.url = "github:nix-community/home-manager/master";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -35,6 +36,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-sable-desktop,
       nixpkgs-xr,
       home-manager,
       spicetify-nix,

@@ -69,6 +69,15 @@
     };
   };
 
+  zramSwap = {
+    enable = true;
+    memoryPercent = 25;
+    algorithm = "zstd";
+    priority = 100;
+  };
+
+  # boot.kernel.sysctl."vm.swappiness" = 10;
+
   environment = {
     sessionVariables = {
       # grabbed these from https://github.com/psygreg/shader-booster/
@@ -125,7 +134,7 @@
       slack
 
       # other
-      brave
+      #brave
       # TODO: test ALL!!! the browser engines because why tf not, funny screenshot
       # prob need a windows vm for some - https://en.wikipedia.org/wiki/Browser_engine
       inputs.orion-browser.packages.${pkgs.system}.default
@@ -137,7 +146,7 @@
       #tuxclocker # broken - see https://github.com/NixOS/nixpkgs/issues/504637 & https://github.com/Lurkki14/tuxclocker/pull/107
       nvidia-vaapi-driver
       #pkgs.audiorelay
-      sonobus
+      # sonobus
       #lutris # broken due to openldap, don't need anyways - see https://github.com/NixOS/nixpkgs/issues/513245
       (symlinkJoin {
         name = "spectacle";
@@ -197,6 +206,11 @@
 
     steam = {
       enable = true;
+
+      package = pkgs.steam.override {
+        extraArgs = ''$(cat "$HOME/.config/steam/extra-args" 2>/dev/null || true)'';
+      };
+
       extraCompatPackages = with pkgs; [
         proton-ge-bin
         proton-ge-rtsp-bin
