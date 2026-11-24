@@ -1,7 +1,6 @@
 {
   hexdump,
   replaceDependencies,
-  makeWrapper,
   system,
   pkgs,
   ...
@@ -76,7 +75,7 @@ let
 
   davinciPatched = nonFhsOriginalDavinci.overrideAttrs (
     finalAttrs: prevAttrs: {
-      nativeBuildInputs = (prevAttrs.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
+      nativeBuildInputs = (prevAttrs.nativeBuildInputs or [ ]) ++ [ oldNixpkgs.makeWrapper ];
 
       preFixup = (prevAttrs.preFixup or "") + ''
         pattern="\xff\xe9\x75\x02\x00\x00\x85\xdb\x74\x68\x4d\x8b\x7e\x10\x49\x89"

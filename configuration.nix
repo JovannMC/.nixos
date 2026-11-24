@@ -220,6 +220,7 @@
       zsh-autocomplete
       bubblewrap
       socat
+      ollama
 
       # chat
       vesktop
