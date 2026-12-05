@@ -12,6 +12,7 @@
     parsecgaming.url = "github:DarthPJB/parsec-gaming-nix";
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
+    eacnix.url = "github:samos667/eacnix";
     minecraft-plymouth.url = "github:nikp123/minecraft-plymouth-theme";
     minegrub-theme.url = "github:Lxtharia/minegrub-theme";
     minesddm = {
@@ -43,6 +44,7 @@
       parsecgaming,
       nix-flatpak,
       nix-cachyos-kernel,
+      eacnix,
       minecraft-plymouth,
       minegrub-theme,
       minesddm,
@@ -67,10 +69,41 @@
                   ngi.overlays.default
                   #nixgl.overlay
                   nvidia-patch.overlays.default
+                  (final: prev: {
+                    easyanticheat_eos = final.stdenv.mkDerivation (finalAttrs: {
+                      pname = "easyanticheat_eos";
+                      version = "0-unstable-2026-12-03";
+
+                      src = final.fetchurl {
+                        url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
+                        hash = "sha256-98oWSxibiBl+2KcEG65UMQ9R2FntJoU8g3A+G+jUWAw=";
+                      };
+
+                      dontUnpack = true;
+                      nativeBuildInputs = [ final.autoPatchelfHook ];
+                      buildInputs = [
+                        (final.lib.getLib final.systemdMinimal)
+                        final.libgcc
+                      ];
+
+                      installPhase = ''
+                        install -Dm555 ${finalAttrs.src} $out/bin/easyanticheat_eos
+                      '';
+
+                      meta = {
+                        description = "Easy Anti-Cheat (Epic Online Services) Linux v2 service";
+                        homepage = "https://easy.ac";
+                        license = final.lib.licenses.unfree;
+                        mainProgram = "easyanticheat_eos";
+                        platforms = [ "x86_64-linux" ];
+                      };
+                    });
+                  })
                 ];
                 boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-lts-lto;
               }
             )
+            eacnix.nixosModules.default
             ./hosts/mayabox/configuration.nix
             nixpkgs-xr.nixosModules.nixpkgs-xr
             home-manager.nixosModules.home-manager

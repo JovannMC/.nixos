@@ -24,6 +24,8 @@
         "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
         "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
       ];
+      #max-jobs = 4;
+      #cores = 2;
     };
 
     optimise.automatic = true;
@@ -104,6 +106,7 @@
 
   nixpkgs.config = {
     allowUnfree = true;
+    nvidia.acceptLicense = true;
     permittedInsecurePackages = [
       "olm-3.2.16"
       "openssl-1.1.1w"
@@ -184,7 +187,11 @@
       jdk17
 
       # editors
-      vscode
+      (vscode.overrideAttrs (prev: {
+        preFixup = (prev.preFixup or "") + ''
+          gappsWrapperArgs+=(--prefix LD_LIBRARY_PATH : ${pkgs.openssl.out}/lib)
+        '';
+      }))
       audacity
       github-desktop
 
@@ -221,6 +228,8 @@
       bubblewrap
       socat
       ollama
+      efibootmgr
+      mokutil
 
       # chat
       vesktop
@@ -266,7 +275,9 @@
       qpwgraph
       netpeek
       tigervnc
-      discord-canary
+      (discord-canary.override {
+        withVencord = true;
+      })
       peazip
       kdePackages.kleopatra
 

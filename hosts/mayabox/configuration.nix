@@ -1,6 +1,7 @@
 {
   pkgs,
   inputs,
+  lib,
   ...
 }:
 
@@ -18,6 +19,57 @@
   ];
 
   networking.hostName = "mayabox";
+
+  eacnix = {
+    enable = true;
+    vendor = "bazzite";
+    nvidia.enable = true;
+    nvidia.flavor = "open";
+    boot.addToBootOrder = true;
+    boot.install = false;
+  };
+
+  specialisation.eac.configuration.boot.kernelParams = lib.mkForce [
+    "amd_iommu=on"
+    "lockdown=integrity"
+    "intel_iommu=on"
+    "iommu.passthrough=0"
+    "root=fstab"
+    "splash"
+    "loglevel=4"
+    "lsm=landlock,yama,bpf"
+    "sysctl.kernel.kexec_load_disabled=1"
+    "kexec=0"
+  ];
+
+  specialisation.eac.configuration = {
+    environment.systemPackages = [ pkgs.easyanticheat_eos ];
+
+    systemd.sockets.easyanticheat_eos = {
+      description = "Easy Anti-Cheat (Epic Online Services) socket";
+      documentation = [ "https://easy.ac" ];
+      socketConfig.ListenSequentialPacket = "@easyanticheat_eos";
+      wantedBy = [ "sockets.target" ];
+      upheldBy = [ "sockets.target" ];
+    };
+
+    systemd.services.easyanticheat_eos = {
+      description = "Easy Anti-Cheat (Epic Online Services)";
+      documentation = [ "https://easy.ac" ];
+      requires = [ "easyanticheat_eos.socket" ];
+      startLimitIntervalSec = 10;
+      startLimitBurst = 20;
+      environment.EAC_MODE_SERVICE = "1";
+      serviceConfig = {
+        ExecStart = lib.getExe pkgs.easyanticheat_eos;
+        Type = "notify";
+        NotifyAccess = "main";
+        NonBlocking = true;
+        TimeoutStartSec = 10;
+        StateDirectory = "easyanticheat_eos";
+      };
+    };
+  };
 
   boot = {
     loader = {
@@ -129,6 +181,7 @@
       ryubing
       mangohud
       mangojuice
+      heroic
 
       # chat
       slack
